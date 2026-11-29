@@ -67,6 +67,7 @@ function render() {
   else if (screen === "settings") html = settingsScreen();
   else if (screen === "design") html = designScreen();
   else if (screen === "FAQ") html = faqScreen();
+  else if (screen === "inbox") html = inboxScreen();
   else if (screen === "About") html = aboutScreen();
   else html = notFound();
 
