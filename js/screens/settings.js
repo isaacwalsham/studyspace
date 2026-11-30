@@ -74,6 +74,14 @@ function settingsScreen() {
       <a class="row link-row" href="#/design"><span>Design System</span>${icon("next", 18)}</a>
       <div class="row">${btn("Reset All App Data", { kind: "danger", onclick: "askToReset()" })}</div>
     </div>
+
+    <h2>${icon("questionmark", 20)} Frequently Asked Questions</h2>
+      <div class="card group">
+        <a class="row link-row" href="#/faq"><span>FAQs</span>${icon("next", 18)}</a>
+      </div>
+
+    ${aboutSection()}
+
   </section>`;
 }
 
@@ -109,4 +117,18 @@ function avatarModal() {
       ${swatches(user.avatarColour || "teal", "setAvatarColour")}`,
     footer: btn("Done", { kind: "primary", onclick: "closeModal()" }),
   });
+}
+
+function aboutSection() {
+return `<section id="settings-about" class="text-center">
+
+  <h2>${icon("people", 20)}About Us</h2>
+
+    <div class="card group">
+
+     <div class="row"><span>Here our aim is to provide you with the most effiecient route to a Study Space which best suits your requirements</span></div>
+
+    </div>
+
+</section>`;
 }

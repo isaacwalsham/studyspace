@@ -19,8 +19,7 @@ const TABS = [
   { screen: "book",     icon: "calendarPlus", label: "Book a Room" },
   { screen: "bookings", icon: "ticket",       label: "My Bookings" },
   { screen: "settings", icon: "gear",         label: "Settings" },
-  { screen: "FAQ", icon: "list", label: "FAQ"},
-  {screen: "About", icon: "people", label: "About Us"},
+  { screen: "inbox",    icon: "bell",         label: "Inbox", iconOnly: true },
 ];
 
 // moving between screens
@@ -33,6 +32,8 @@ function go(address) {
 // "#/find/lib2/go" -> screen find, id lib2, mode go
 function currentRoute() {
   const [screen = "find", id = null, mode = null] = location.hash.replace("#/", "").split("/").filter(Boolean);
+  if (screen === "FAQ") return { screen: "faq", id: null, mode: null };
+  if (screen === "About") return { screen: "settings", id: "about", mode: null };
   return { screen, id, mode };
 }
 
@@ -66,9 +67,8 @@ function render() {
   else if (screen === "bookings") html = bookingsScreen();
   else if (screen === "settings") html = settingsScreen();
   else if (screen === "design") html = designScreen();
-  else if (screen === "FAQ") html = faqScreen();
+  else if (screen === "faq") html = faqSection();
   else if (screen === "inbox") html = inboxScreen();
-  else if (screen === "About") html = aboutScreen();
   else html = notFound();
 
   $("#main").innerHTML = html;
@@ -80,6 +80,7 @@ function render() {
   document.body.classList.toggle("signed-out", !ready);
   // stop the page scrolling behind the room panel on phones
   document.body.classList.toggle("panel-open", ready && screen === "book" && Boolean(id));
+  if (ready && screen === "inbox") sessionStorage.removeItem("inboxUnread");
   drawTabs(ready ? screen : null);
 
   if (before) flipCards(before);
@@ -135,9 +136,12 @@ function drawTabs(current) {
   if (!current) return;
   const upcoming = data.bookings.filter(b => !isPast(b)).length;
   nav.innerHTML = TABS.map(tab => {
-    const on = tab.screen === current || (tab.screen === "settings" && current === "design");
-    return `<a href="#/${tab.screen}" class="${on ? "on" : ""}" ${on ? `aria-current="page"` : ""}>
-      ${icon(tab.icon, 22)}<span>${tab.label}</span>
+    const on = tab.screen === current || (tab.screen === "settings" && (current === "design" || current === "faq"));
+    const unread = tab.screen === "inbox" && sessionStorage.getItem("inboxUnread") === "1";
+    const classes = [on ? "on" : "", unread ? "has-unread" : ""].filter(Boolean).join(" ");
+    const label = unread ? "Inbox (unread reply)" : tab.label;
+    return `<a href="#/${tab.screen}" class="${classes}" ${on ? `aria-current="page"` : ""} ${tab.iconOnly ? `aria-label="${label}"` : ""}>
+      ${icon(tab.icon, 22)}${tab.iconOnly ? "" : `<span>${tab.label}</span>`}
       ${tab.screen === "bookings" && upcoming ? `<span class="tab-badge">${upcoming}</span>` : ""}
     </a>`;
   }).join("");
@@ -149,6 +153,16 @@ function notFound() {
     actions: btn("Go to Find", { kind: "primary", href: "#/find" }) })}</section>`;
 }
 
+function scrollToSettingsSection(screen, id) {
+  if (screen !== "settings" || id !== "about") return false;
+
+  const section = document.getElementById(`settings-${id}`);
+  if (!section) return false;
+
+  section.scrollIntoView();
+  return true;
+}
+
 // redraw on every address change. a new screen starts at the top
 window.addEventListener("hashchange", () => {
   // on phones, show the map when a space opens
@@ -157,7 +171,7 @@ window.addEventListener("hashchange", () => {
   const newScreen = screen !== ui.last.screen;
   ui.menu = null;
   render();
-  if (newScreen) window.scrollTo(0, 0);
+  if (!scrollToSettingsSection(screen, id) && newScreen) window.scrollTo(0, 0);
 });
 
 // settings
@@ -629,3 +643,4 @@ Object.keys(data.pending).forEach(waitForCheck);
 // opening a link straight to a space on a phone shows the map
 if (currentRoute().screen === "find" && currentRoute().id && isNarrow()) ui.findView = "map";
 render();
+scrollToSettingsSection(ui.last.screen, ui.last.id);

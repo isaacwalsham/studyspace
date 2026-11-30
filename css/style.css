@@ -410,6 +410,7 @@ a { color: var(--accent-text); }
 .tabs a { flex: 1; position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
   height: var(--tabs); font-size: .72rem; font-weight: 600; color: var(--muted); text-decoration: none; }
 .tabs a .icon { padding: 3px 14px; box-sizing: content-box; border-radius: 99px; }
+.tabs a.has-unread .icon { color: var(--red-dot); }
 .tabs a.on { color: var(--accent-text); }
 .tabs a.on .icon { background: var(--accent-soft); }
 .tab-badge { position: absolute; top: 6px; left: calc(50% + 10px); min-width: 18px; height: 18px; padding: 0 5px; border-radius: 99px;
@@ -604,6 +605,9 @@ a { color: var(--accent-text); }
 .link-row:hover { background: var(--surface-2); }
 .page h2 .icon { color: var(--accent-text); }
 
+#settings-faq details.row { display: block; }
+#settings-faq summary { cursor: pointer; }
+
 /* design system page */
 .design-block { margin-top: 2rem; }
 .design-block > p { max-width: 640px; }
@@ -648,6 +652,26 @@ a { color: var(--accent-text); }
   .toast { bottom: 24px; }
   .modal { place-items: center; }
   .modal-box { border-radius: 20px; max-height: 84vh; }
+}
+
+@media (min-width: 900px) {
+  .tabs {
+    left: 0;
+    right: 0;
+    transform: none;                  /*center tabs when media screen 900px */
+    justify-content: center;
+    pointer-events: none;
+  }
+
+  .tabs a {
+    flex: 0 0 auto;                    
+    pointer-events: auto;
+  }
+
+  .tabs a[href="#/inbox"] {
+    position: absolute;                   /*keep inbox tab on the right */
+    right: 16px;
+  }
 }
 
 /* smaller map key on phones */
