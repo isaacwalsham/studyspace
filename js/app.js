@@ -255,7 +255,15 @@ function setAvatarColour(id) {
 
 // sign in and set up
 
-// fake sign in, only checks it's a uea email
+function togglePasswordVisibility() {
+  const password = $("#password");
+  const toggle = $("#password-toggle");
+  const show = password.type === "password";
+  password.type = show ? "text" : "password";
+  toggle.querySelector("span").textContent = show ? "Hide" : "Show";
+  toggle.setAttribute("aria-label", show ? "Hide password" : "Show password");
+}
+
 function signIn(event) {
   event.preventDefault(); // don't reload the page
   const email = $("#email").value.trim().toLowerCase();
@@ -263,6 +271,21 @@ function signIn(event) {
 
   if (!email.endsWith("@uea.ac.uk")) {
     error.textContent = "Use your UEA email, ending in @uea.ac.uk";
+    error.hidden = false;
+    return;
+  }
+
+  const password = $("#password").value;
+  const missing = [];
+
+  if (password.length < 8) missing.push("at least 8 characters");
+  if (!/[A-Z]/.test(password)) missing.push("at least one uppercase letter");
+  if (!/[a-z]/.test(password)) missing.push("at least one lowercase letter");
+  if (!/[0-9]/.test(password)) missing.push("at least one digit");
+  if (!/[!@#$%^&*(),.?":{}|<>_-]/.test(password)) missing.push("at least one symbol");
+
+  if (missing.length > 0) {
+    error.textContent = "Your password is still missing: " + missing.join(", ");
     error.hidden = false;
     return;
   }

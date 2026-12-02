@@ -9,9 +9,15 @@ function signInScreen() {
       <label>UEA Email
         <input id="email" class="input" type="email" autocomplete="email" placeholder="abc12xyz@uea.ac.uk" required>
       </label>
-      <label>Password
-        <input id="password" class="input" type="password" autocomplete="current-password" required>
-      </label>
+      <div class="password-field">
+        <label for="password">Password</label>
+        <div class="password-control">
+          <input id="password" class="input" type="password" autocomplete="current-password" placeholder="Study47!" required>
+          <button id="password-toggle" class="btn btn-ghost" type="button" aria-controls="password" aria-label="Show password" onclick="togglePasswordVisibility()">
+            ${icon("eye", 16)}<span>Show</span>
+          </button>
+        </div>
+      </div>
       <p id="sign-in-error" class="error" role="alert" hidden></p>
       ${btn("Sign In", { kind: "primary", wide: true })}
     </form>
