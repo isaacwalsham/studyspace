@@ -7,8 +7,8 @@ A web app that helps UEA students find a free study space that suits how they wo
 
 ## How to run it
 Open the live link, or double-click `index.html`. There is nothing to install and no build step.
-Sign in with any email ending in `@uea.ac.uk` and any password. **This is a prototype**, so:
-- no real account is made, and no email or password is checked
+Sign in with any email ending in `@uea.ac.uk` and a password with at least 8 characters, an upper case letter, a lower case letter, a number and a symbol (for example `Study47!`). **This is a prototype**, so:
+- no real account is made, and the password is only checked against those rules, never saved
 - everything is saved only in your own browser (localStorage)
 - busyness, rooms and taken slots are made-up data, and walking is simulated
 
@@ -22,7 +22,9 @@ Settings → About → **Reset all app data** starts again from the sign-in scre
 - **My Bookings:** upcoming bookings with directions and cancel (with undo), plus past bookings with "Book again"
 - **Live busyness:** report how busy a space is, with an optional photo. Every update is checked by a pretend moderator for a few seconds, and the busyness only changes once it's approved. Undo and change work at any point. The photo is only shown on your device and is never saved. You can also ask for an update (a simulated reply arrives)
 - **Settings:** profile picture (initials or an icon, in any colour), display name, accent colour, light/dark/auto theme (the accent colours are greyed out while Colour Blind Mode is on, since it picks its own), simulated location or a chosen starting point (walk times update), larger text, high contrast, reduce motion, filling-up alerts, about, and reset
-- **Help:** the FAQ and About Us pages open from a Help section in Settings, not the tabs, so the tab bar keeps to the four main tasks. Settings stays lit in the tabs while you're on them
+- **Sign in:** the password must meet the rules above, and the error lists every rule it still misses. Show/Hide reveals what you typed
+- **Help:** the FAQ opens from a Help section in Settings, and About Us sits underneath it, so the tab bar keeps to the main tasks. Settings stays lit in the tabs while you're on the FAQ. At the bottom of the FAQ you can send a question
+- **Inbox:** the bell tab. After you send a question from the FAQ it shows a dot, and the Inbox shows your question with a reply from support (made up for the prototype)
 - **Page tours:** the first time you open Find, Book a Room, My Bookings or Settings, the screen dims and an outline is drawn around each part in turn, with a card (and a little arrow) saying what it does. Back, Next and Skip, arrow keys and Escape work. Long pages scroll to each part, and on phones Find switches between the list and the map. the Replay the Tours button in Settings → About shows them all again
 - **Help for each task:** booking a room, updating how busy a space is and directions each have a **?** button that opens a short tip. The first time you do each task the tip opens by itself. The ? opens on tap, not hover, so it works on touch screens
 - **Terms and Conditions and Privacy Policy:** linked under Sign In and in Settings → About, and readable before signing in. Laid out like the Physique Pilot legal pages: title, effective and updated dates, a numbered contents list, then numbered sections with lists, a table and highlighted notes. They're made up for the prototype but true about what it does, for example that everything stays in your browser
@@ -65,7 +67,7 @@ For example, a space that's 20% busy, 6 minutes away and updated 3 minutes ago s
 | `js/components.js` | Shared building blocks: buttons, chips, tags, the filter and sort toolbar, modals, menus, toasts, banners |
 | `js/map.js` | Draws the campus map and makes it drag, zoom and respond to taps |
 | `js/routes.js` | Turns the OpenStreetMap footpaths into a graph, leaving out any path inside a building, and finds walking routes with A* search |
-| `js/screens/*.js` | One file per screen: start, find, book, bookings, settings, faq, about, legal (terms and privacy). `design.js` is kept but no longer linked or loaded |
+| `js/screens/*.js` | One file per screen: start, find, book, bookings, settings (with About Us), faq, inbox, legal (terms and privacy). `design.js` is kept but no longer linked or loaded |
 | `js/tour.js` | The page tours and the ? help tips. The tour steps and tips are in `data.js` |
 | | `app.js` also has `flipCards`, which makes cards slide to their new places when the layout changes |
 | `js/app.js` | Picks the screen from the address (e.g. `#/find/lib2`) and holds every button action |
