@@ -1,4 +1,4 @@
-// terms and privacy pages, laid out like the physique pilot legal pages:
+// terms and privacy pages, laid out like a real app's legal pages:
 // title block, numbered contents, then numbered sections. they can be
 // opened before signing in, from the sign in screen
 

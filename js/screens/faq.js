@@ -6,27 +6,27 @@ function faqSection() {
 
       <details class="row">
         <summary>How do I book a study space?</summary>
-        <p>To book a study space, navigate to the "My Bookings" section and select the desired time slot. Follow the prompts to complete your booking.</p>
+        <p>Open study spaces don't need booking, just go. To book a group room, open "Book a Room", set how many people and the day, then tap a room. Pick a free time, press "Book This Time", check the summary and press "Book".</p>
       </details>
 
       <details class="row">
-          <summary>Can I cancel or reschedule my booking?</summary>
-          <p>Yes, you can cancel or reschedule your booking by going to the "My Bookings" section and selecting the booking you wish to modify. Follow the instructions provided.</p>
+          <summary>Can I cancel or change my booking?</summary>
+          <p>Yes. In "My Bookings", press "Cancel" on the booking. You can undo it straight after. To change the time, cancel it and book the new time in "Book a Room".</p>
       </details>
 
       <details class="row">
           <summary>What should I do if I encounter technical issues?</summary>
-          <p>If you experience any technical issues, please contact our support team through the "Settings" section or email us at support@studyspace.com.</p>
+          <p>Send us a query at the bottom of this page, and the reply will show in your Inbox. To start again, go to Settings, then About, then "Reset All App Data".</p>
       </details>
 
       <details class="row">
           <summary>Are there any fees for using the study spaces?</summary>
-          <p>Most study spaces are free to use, but some premium locations may have associated fees. Please check the specific location details for more information.</p>
+          <p>No. Every space and room in StudySpace is free to use and to book.</p>
       </details>
 
       <details class="row">
           <summary>What are the operating hours for the study spaces?</summary>
-          <p>Operating hours vary by location. Please refer to the individual study space listings for their specific hours of operation.</p>
+          <p>They vary by space. Tap a space on Find to see its opening hours next to the clock.</p>
       </details>
 </div>
 

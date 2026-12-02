@@ -701,6 +701,7 @@ button.link-row { width: 100%; background: none; border: 0; border-bottom: 1px s
 
 /* smaller map key on phones */
 @media (max-width: 899px) {
+  .tabs a[href="#/inbox"] { flex: 0 0 52px; } /* icon only, so the 4 labelled tabs get the room */
   .detail-panel { position: fixed; top: var(--top); left: 0; right: 0; bottom: calc(var(--tabs) + var(--toast) + env(safe-area-inset-bottom));
     z-index: 18; border-radius: 0; border: 0; box-shadow: none; }
   .detail-panel.enter { animation: panel-in-phone .32s cubic-bezier(.2, .8, .2, 1); }

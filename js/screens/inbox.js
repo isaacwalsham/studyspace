@@ -15,7 +15,7 @@ function inboxScreen() {
         <div class="row">
           <div class="list-text">
             <strong>Message from support:</strong>
-            <span>Concerning your question about booking study spaces, navigate to "Book a room", click a room with a high suitability rating before clicking on a time and pressing book, you will then get a confirmation in my booking if it was successful.</span>
+            <span>Thanks for your question about booking. Open "Book a Room" and tap a room with a high match score. Pick a free time, press "Book This Time", then "Book". Your booking will show in "My Bookings".</span>
           </div>
         </div>
       ` : '<div class="row"><span class="muted">Your inbox is empty.</span></div>'}       

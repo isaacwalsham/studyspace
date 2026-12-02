@@ -140,7 +140,7 @@ return `<section id="settings-about" class="text-center">
 
     <div class="card group">
 
-     <div class="row"><span>Here our aim is to provide you with the most effiecient route to a Study Space which best suits your requirements</span></div>
+     <div class="row"><span>Our aim is to give you the most efficient route to the study space that best suits your needs.</span></div>
 
     </div>
 

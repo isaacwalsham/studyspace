@@ -304,7 +304,7 @@ const TOURS = {
     { target: ".map-key", view: "map", title: "The Map",
       text: "Every open space is a pin on the map, coloured by how busy it is. This key says what each colour means. Tap a pin for details and directions." },
     { target: "#tabs", view: "list", title: "The Rest of the App",
-      text: "Book a group room, see your bookings, or change your settings, where you'll also find the FAQ. The first time you open each page, we'll show you round it too." },
+      text: "Book a group room, see your bookings, or change your settings, where you'll also find the FAQ. The bell is your Inbox, where replies to your questions arrive. The first time you open each page, we'll show you round it too." },
   ],
   book: [
     { target: '[data-tour="people"]', title: "How Many People",
