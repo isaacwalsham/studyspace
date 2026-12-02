@@ -47,3 +47,22 @@ function setupScreen() {
     ${btn("Show Me Spaces", { kind: "primary", wide: true, onclick: "finishSetup()" })}
   </section>`;
 }
+
+function TwoFAscreen() {
+ return `<section class="page narrow centre">
+    <div class="logo-big">${logo(52)}</div>
+    <h1>Verify Your Sign-In</h1>
+    <p class="muted">Code sent to <span id="verification-email"></span>.</p>
+    <p class="muted">Simulation only. Use 123456 to continue.</p>
+
+    <form class="card form" onsubmit="verify2FA(event)">
+      <label for="verification-code">Verification code</label>
+      <input id="verification-code" class="input" type="text"
+        inputmode="numeric" autocomplete="one-time-code" maxlength="6" required>
+      <p id="verification-error" class="error" role="alert" hidden></p>
+      ${btn("Verify", { kind: "primary", wide: true })}
+      <button type="button" class="btn btn-ghost"
+        onclick="ui.pendingEmail = null; render()">Back to Sign In</button>
+    </form>
+  </section>`;
+}

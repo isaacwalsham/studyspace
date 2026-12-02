@@ -13,6 +13,7 @@ const ui = {
   entering: false,       // just opened, so animate once
   tour: null,            // the page tour showing: { screen, steps, step }, or null
   tip: null,             // task tip opened with the ? button
+  pendingEmail: null,    // email to confirm for sign in
 };
 
 // tabs: address, icon, label
@@ -65,6 +66,7 @@ function render() {
   // terms and privacy can be read before signing in
   if (screen === "terms") html = termsScreen();
   else if (screen === "privacy") html = privacyScreen();
+  else if (ui.pendingEmail) html = TwoFAscreen();
   else if (!data.user) html = signInScreen();
   else if (!data.setupDone) html = setupScreen();
   else if (screen === "find") html = findScreen(id && findSpace(id) ? id : null, mode);
@@ -76,6 +78,8 @@ function render() {
   else html = notFound();
 
   $("#main").innerHTML = html;
+  const verificationEmail = $("#verification-email");
+  if (verificationEmail) verificationEmail.textContent = ui.pendingEmail;
   ui.last = { screen, id };
 
   // find doesn't scroll, other pages do
@@ -302,8 +306,25 @@ function signIn(event) {
     return;
   }
 
+  ui.pendingEmail = email;
+  render();
+}
+
+function verify2FA(event) {
+  event.preventDefault();
+  const email = ui.pendingEmail;
+  if (!email) return;
+
+  if ($("#verification-code").value.trim() !== "123456") {
+    const error = $("#verification-error");
+    error.textContent = "Incorrect code. Try again.";
+    error.hidden = false;
+    return;
+  }
+
   // name is the bit before the @
   data.user = { name: email.split("@")[0], email, avatar: "initials", avatarColour: data.settings.accent };
+  ui.pendingEmail = null;
   saveData();
   go("#/find");
   render();
