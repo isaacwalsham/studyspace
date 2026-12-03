@@ -181,6 +181,8 @@ function modalFrame({ title, body, footer = "", iconName }) {
 
 // draw is a function, not html, so the modal redraws with the page
 function openModal(draw) {
+  // remember what opened it, so focus can go back there when it closes
+  if (!ui.modal) ui.modalOpener = rememberFocus();
   ui.modal = draw;
   refreshModal();
   $("#modal").hidden = false;
@@ -198,7 +200,27 @@ function closeModal() {
   $("#modal").hidden = true;
   ui.modal = null;
   ui.report = null;
+  restoreFocus(ui.modalOpener, true);
+  ui.modalOpener = null;
 }
+
+// tab and shift+tab stay inside an open modal, instead of
+// moving to the page behind it that can't be used
+document.addEventListener("keydown", event => {
+  if (event.key !== "Tab" || $("#modal").hidden) return;
+  const focusable = [...$("#modal-box").querySelectorAll("button:not([disabled]), a[href], input, select, textarea, summary")];
+  if (!focusable.length) return;
+  const first = focusable[0];
+  const last = focusable[focusable.length - 1];
+  const inside = $("#modal-box").contains(document.activeElement);
+  if (event.shiftKey && (document.activeElement === first || !inside)) {
+    event.preventDefault();
+    last.focus();
+  } else if (!event.shiftKey && (document.activeElement === last || !inside)) {
+    event.preventDefault();
+    first.focus();
+  }
+});
 
 // our own confirm box. cancelLabel should say what it keeps
 function confirmModal({ title, text, confirmLabel = "Confirm", cancelLabel = "Cancel", danger = false, onConfirm }) {

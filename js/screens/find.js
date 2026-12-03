@@ -22,6 +22,7 @@ function findScreen(id, mode) {
 
     <aside class="find-panel" id="find-panel">
       <div class="panel-top">${toolbar("find")}</div>
+      ${compareTray()}
 
       <section aria-label="Results">
         <h2>Best Matches ${badge(best.length)}</h2>
@@ -78,7 +79,7 @@ function noMatches(spaces) {
 
 // map key
 function mapKey() {
-  const rows = [["green", "Quiet"], ["amber", "Some Seats"], ["orange", "Busy"], ["red", "Full"], ["grey", "Not a Match"]];
+  const rows = [["green", "Plenty of Seats"], ["amber", "Some Seats"], ["orange", "Busy"], ["red", "Full"], ["grey", "Not a Match"]];
   return `<div class="map-key" aria-hidden="true">
     ${rows.map(([colour, text]) => `<span><i class="key-dot stripe-${colour}"></i>${text}</span>`).join("")}
   </div>`;
@@ -127,18 +128,19 @@ function spaceCard(space) {
       ${isRoom ? btn("Book This Room", { kind: "primary", icon: "calendarPlus", onclick: `startBooking('${space.id}')` }) : ""}
       ${btn("Update How Busy", { icon: "people", onclick: `openReport('${space.id}')` })}
       ${btn("Ask for an Update", { icon: "refresh", onclick: `askForUpdate('${space.id}')` })}
+      ${isRoom ? "" : btn(ui.compare.includes(space.id) ? "Remove from Compare" : "Compare", { icon: "layers", onclick: `toggleCompare('${space.id}')` })}
     </div>
     ${["orange", "red"].includes(busyLabel(space).colour) ? alternativeBox(space) : ""}
     ${featureList(space)}
     ${isRoom ? "" : scoreBreakdown(space)}`;
 }
 
-// when a space is busy, suggest the nearest quiet one
+// when a space is busy, suggest the nearest one with plenty of seats
 function alternativeBox(space) {
   const other = nearbyAlternative(space);
   if (!other) return "";
   return `<div class="notice notice-info alt">${icon("info", 18)}
-    <span>It's ${busyLabel(space).text.toLowerCase()} here. <strong>${other.name}</strong> is quiet, and ${minsBetween(space, other)} min from ${space.name}.</span>
+    <span>It's ${busyLabel(space).text.toLowerCase()} here. <strong>${other.name}</strong> has plenty of seats and is ${minsBetween(space, other)} min from ${space.name}.</span>
     ${btn("View", { size: "small", href: `#/find/${other.id}` })}
   </div>`;
 }
@@ -228,4 +230,98 @@ function photoPicker(space) {
           <input type="file" accept="image/*" onchange="addPhoto(this)">
         </label>`}
     <p class="error small" role="alert" ${photoError ? "" : "hidden"}>${photoError || ""}</p>`;
+}
+
+// compare spaces side by side
+
+// success criterion (i): attributes easy to compare at a glance. "Compare" on
+// a space's card adds it here, up to 3, then they open together in one table
+const COMPARE_MAX = 3;
+
+function toggleCompare(id) {
+  const space = findSpace(id);
+  if (ui.compare.includes(id)) {
+    ui.compare = ui.compare.filter(other => other !== id);
+  } else if (ui.compare.length >= COMPARE_MAX) {
+    return showToast(`You can compare up to ${COMPARE_MAX} spaces. Remove one first.`);
+  } else {
+    ui.compare.push(id);
+    showToast(ui.compare.length === 1 ? `Added ${space.name}. Add another space to compare.` : `Added ${space.name} to compare`);
+  }
+  render();
+}
+
+function clearCompare() {
+  ui.compare = [];
+  render();
+}
+
+// the picked spaces, shown above the results with a compare button
+function compareTray() {
+  if (!ui.compare.length) return "";
+  const chips = ui.compare.map(id => chip(findSpace(id).name, { on: true, removable: true, onclick: `toggleCompare('${id}')` })).join("");
+  return `<div class="compare-tray" role="region" aria-label="Spaces to compare">
+    <p class="small"><strong>Compare</strong> <span class="muted">${ui.compare.length} of ${COMPARE_MAX} picked</span></p>
+    <div class="active-filters">${chips}</div>
+    <div class="compare-buttons">
+      ${btn(ui.compare.length < 2 ? "Pick Another to Compare" : `Compare ${ui.compare.length} Spaces`,
+        { kind: "primary", size: "small", icon: "layers", onclick: "openModal(compareModal)", disabled: ui.compare.length < 2 })}
+      <button class="link-btn" onclick="clearCompare()">Clear</button>
+    </div>
+  </div>`;
+}
+
+// one row per attribute, one column per space. the best value in a row gets
+// a "Best" label as well as bold, so it doesn't rely on colour
+function compareModal() {
+  const spaces = ui.compare.map(findSpace);
+  const best = (values, pick) => {
+    const target = pick(...values);
+    return values.map(value => value === target && values.filter(v => v === target).length < values.length);
+  };
+  const cell = (text, isBest) => `<td class="${isBest ? "best" : ""}">${text}${isBest ? ` <small class="best-label">Best</small>` : ""}</td>`;
+  const row = (label, cells) => `<tr><th scope="row">${label}</th>${cells.join("")}</tr>`;
+  const plain = (label, values) => row(label, values.map(value => `<td>${value}</td>`));
+
+  // compare the level the user sees, so two "Plenty of Seats" are both best
+  const levels = ["green", "amber", "orange", "red"];
+  const busy = spaces.map(space => levels.indexOf(busyLabel(space).colour));
+  const walks = spaces.map(walkMins);
+  const scores = spaces.map(matchScore);
+  const quietest = spaces.map(space => space.noise);
+  const busyBest = best(busy, Math.min);
+  const walkBest = best(walks, Math.min);
+  const scoreBest = best(scores, Math.max);
+  const noiseBest = best(quietest, Math.min);
+  const yesNo = (value, yes, no) => value ? `${icon("check", 15)} ${yes}` : `<span class="muted">${icon("close", 15)} ${no}</span>`;
+
+  const missing = spaces.map(space => reasonsNotMatched(space, data.find));
+  const table = `<div class="compare-scroll"><table class="compare-table">
+    <thead><tr><td></td>${spaces.map(space => `<th scope="col">
+      <a class="text-link" href="#/find/${space.id}" onclick="closeModal()">${space.name}</a>
+      <span class="small muted">${space.building}</span></th>`).join("")}</tr></thead>
+    <tbody>
+      ${row("How Busy", spaces.map((space, i) => cell(busyTag(space), busyBest[i])))}
+      ${row("Match Score", spaces.map((space, i) => cell(`${scores[i]}/100`, scoreBest[i])))}
+      ${row("Walk", spaces.map((space, i) => cell(`${walks[i]} min`, walkBest[i])))}
+      ${row("Noise", spaces.map((space, i) => cell(NOISE[space.noise - 1], noiseBest[i])))}
+      ${plain("Light", spaces.map(space => space.lighting))}
+      ${plain("Sockets", spaces.map(space => yesNo(space.sockets, "Yes", "No")))}
+      ${plain("Food", spaces.map(space => yesNo(space.foodAllowed, "Allowed", "Not allowed")))}
+      ${plain("Access", spaces.map(space => yesNo(space.accessible, "Step-free", "Stairs only")))}
+      ${plain("Seats", spaces.map(space => space.seats))}
+      ${plain("Hours", spaces.map(space => space.hours))}
+      ${plain("Your Needs", missing.map(reasons => reasons.length
+        ? `<span class="muted">${icon("alert", 15)} ${reasonsText(reasons)}</span>`
+        : `${icon("check", 15)} Has everything`))}
+    </tbody>
+  </table></div>`;
+
+  return modalFrame({
+    title: "Compare Spaces",
+    iconName: "layers",
+    body: `<p class="small muted">The best in each row is marked. Tap a name to see it on the map.</p>${table}`,
+    footer: `${btn("Clear Compare", { kind: "ghost", onclick: "closeModal(); clearCompare()" })}
+      ${btn("Done", { kind: "primary", onclick: "closeModal()" })}`,
+  });
 }

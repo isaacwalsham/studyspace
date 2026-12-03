@@ -100,7 +100,7 @@ function roomCard(room, showReasons, selectedId) {
 function roomPanel(room) {
   const date = bookDate();
   const tooSmall = room.capacity < data.book.groupSize;
-  const words = { taken: "Taken", mine: "Yours", past: "Past" };
+  const words = { taken: "Taken", mine: "Yours", past: "Past", closed: "Closed" };
 
   const slots = SLOTS.map(slot => {
     const state = slotState(room, date, slot);
@@ -136,6 +136,7 @@ function roomPanel(room) {
       <div class="slot-key">
         <span><i class="strip-free"></i>Free</span><span><i class="strip-taken"></i>Taken</span>
         <span><i class="strip-mine"></i>Yours</span><span><i class="strip-past"></i>Past</span>
+        ${(closingHour(room) ?? 21) < 21 ?`<span><i class="strip-closed"></i>Closed</span>` : ""}
       </div>
     </div>
 

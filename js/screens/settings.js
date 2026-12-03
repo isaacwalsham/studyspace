@@ -73,7 +73,7 @@ function settingsScreen() {
     <section data-tour="notifications">
     <h2>${icon("bell", 20)} Notifications</h2>
     <div class="card group">
-      ${settingRow("alerts", "Filling-Up Alerts", "Warns you on the way if a space gets busy, with a quieter one nearby.")}
+      ${settingRow("alerts", "Filling-Up Alerts", "Warns you on the way if a space gets busy, with a less busy one nearby.")}
     </div>
     </section>
     <section data-tour="help">
@@ -81,11 +81,11 @@ function settingsScreen() {
     <div class="card group">
       <a class="row link-row" href="#/faq"><span>FAQ</span>${icon("next", 18)}</a>
     </div>
-    ${aboutSection()}
     </section>
-    <section data-tour="about">
+    <section id="settings-about" data-tour="about">
     <h2>${icon("info", 20)} About</h2>
     <div class="card group">
+      ${aboutSection()}
       <div class="row"><span>Made By</span><span class="muted">Group 17, CMP-6039A</span></div>
       <div class="row"><span>Map Data</span><span class="muted">© OpenStreetMap contributors</span></div>
       <a class="row link-row" href="#/terms"><span>Terms and Conditions</span>${icon("next", 18)}</a>
@@ -133,16 +133,7 @@ function avatarModal() {
   });
 }
 
+// what StudySpace is for, the first row of the about card
 function aboutSection() {
-return `<section id="settings-about" class="text-center">
-
-  <h2>${icon("people", 20)}About Us</h2>
-
-    <div class="card group">
-
-     <div class="row"><span>Our aim is to give you the most efficient route to the study space that best suits your needs.</span></div>
-
-    </div>
-
-</section>`;
+  return `<div class="row"><span>Our Aim</span><span class="muted">The quickest route to the study space that best suits your needs.</span></div>`;
 }

@@ -129,10 +129,12 @@ function busyness(space) {
   return { busy: space.busy, updatedMin: space.updatedMin, byYou: false };
 }
 
-// always a word as well as a colour, for colour-blind users
+// always a word as well as a colour, for colour-blind users.
+// this is about seats, not noise, so the green one isn't called "quiet":
+// "quiet" only ever means the noise level, like the quiet filter
 function busyLabel(space) {
   const busy = busyness(space).busy;
-  if (busy < 0.4) return { text: "Quiet", colour: "green" };
+  if (busy < 0.4) return { text: "Plenty of Seats", colour: "green" };
   if (busy < 0.75) return { text: "Some Seats", colour: "amber" };
   if (busy < 0.9) return { text: "Busy", colour: "orange" };
   return { text: "Full", colour: "red" };
@@ -143,6 +145,21 @@ function updatedText(space) {
   const info = busyness(space);
   const when = info.updatedMin < 1 ? "just now" : `${info.updatedMin} min ago`;
   return info.byYou ? `You updated this ${when}${info.photo ? ", photo checked" : ""}` : `Updated ${when}`;
+}
+
+// opening hours
+
+// the hour a space or room closes, from "Open until 18:00" or
+// "Bookable 09:00 to 18:00". null if it never closes, e.g. "Open 24 hours"
+function closingHour(space) {
+  const match = space.hours.match(/(?:until|to) (\d\d):00/);
+  return match ? Number(match[1]) : null;
+}
+
+// an open space that has shut for the day
+function closedNow(space) {
+  const closes = closingHour(space);
+  return space.kind === "open" && closes !== null && new Date().getHours() >= closes;
 }
 
 // matching
@@ -170,6 +187,7 @@ function isBestMatch(space, prefs, filterIds = prefs.filters) {
   if (!meetsFilters(space, filterIds)) return false;
   if (walkMins(space) > prefs.maxWalk) return false;
   if (space.kind === "room") return freeSlots(space, bookDate()).length > 0;
+  if (closedNow(space)) return false;
   return busyLabel(space).text !== "Full";
 }
 
@@ -178,7 +196,8 @@ function reasonsNotMatched(space, prefs) {
   const reasons = missingFilters(space, prefs).map(filter => filter.missing(space));
   if (walkMins(space) > prefs.maxWalk) reasons.push(`${walkMins(space)} min walk (your limit is ${prefs.maxWalk})`);
   if (space.kind === "room" && freeSlots(space, bookDate()).length === 0) reasons.push("no free times that day");
-  if (space.kind === "open" && busyLabel(space).text === "Full") reasons.push("full right now");
+  if (closedNow(space)) reasons.push(`closed now (open until ${closingHour(space)}:00)`);
+  else if (space.kind === "open" && busyLabel(space).text === "Full") reasons.push("full right now");
   return reasons;
 }
 
@@ -212,7 +231,7 @@ function scoreParts(space) {
   if (space.kind === "room") {
     // out of the slots left today, so rooms aren't marked down later on
     const date = bookDate();
-    const left = SLOTS.filter(slot => slotState(space, date, slot) !== "past").length;
+    const left = SLOTS.filter(slot => !["past", "closed"].includes(slotState(space, date, slot))).length;
     return [
       { label: "Free Times Left That Day", value: left ? freeSlots(space, date).length / left : 0, weight: 50 },
       { label: "Short Walk", value: shortWalk, weight: 30 },
@@ -286,9 +305,12 @@ function takenByOthers(roomId, date) {
   });
 }
 
-// free, taken, mine or past
+// free, taken, mine, past or closed
 function slotState(room, date, slot) {
   if (data.bookings.some(b => b.roomId === room.id && b.date === date && b.slot === slot)) return "mine";
+  // e.g. a room bookable until 18:00 has no 18:00 slot
+  const closes = closingHour(room);
+  if (closes !== null && Number(slot.slice(0, 2)) >= closes) return "closed";
   if (date === dateFromToday(0) && Number(slot.slice(0, 2)) <= new Date().getHours()) return "past";
   if (takenByOthers(room.id, date).includes(slot)) return "taken";
   return "free";

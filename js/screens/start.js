@@ -12,12 +12,13 @@ function signInScreen() {
       <div class="password-field">
         <label for="password">Password</label>
         <div class="password-control">
-          <input id="password" class="input" type="password" autocomplete="current-password" placeholder="Study47!" required>
+          <input id="password" class="input" type="password" autocomplete="current-password" placeholder="Study47!" required aria-describedby="password-rules">
           <button id="password-toggle" class="btn btn-ghost" type="button" aria-controls="password" aria-label="Show password" onclick="togglePasswordVisibility()">
             ${icon("eye", 16)}<span>Show</span>
           </button>
         </div>
       </div>
+      <p id="password-rules" class="small muted">At least 8 characters, with an uppercase letter, a lowercase letter, a number and a symbol.</p>
       <p id="sign-in-error" class="error" role="alert" hidden></p>
       ${btn("Sign In", { kind: "primary", wide: true })}
       <p class="small muted legal-line">By signing in you agree to our <a class="text-link" href="#/terms">Terms and Conditions</a>
@@ -30,7 +31,7 @@ function signInScreen() {
 function setupScreen() {
   const prefs = data.find;
   return `<section class="page setup centre">
-    <p class="step">Step 2 of 2</p>
+    <p class="step">Step 3 of 3</p>
     <h1>What Do You Need From a Study Space?</h1>
     <p class="muted">Pick as many as you like. You can change these any time.</p>
 

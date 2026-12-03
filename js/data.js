@@ -29,7 +29,7 @@ const FILTERS = [
 // busy goes from 0 empty to 1 full
 const LEVELS = [
   { label: "Empty",      busy: 0.1 },
-  { label: "Quiet",      busy: 0.3 },
+  { label: "Plenty of Seats", busy: 0.3 },
   { label: "Some Seats", busy: 0.55 },
   { label: "Busy",       busy: 0.8 },
   { label: "Full",       busy: 0.97 },
@@ -332,9 +332,9 @@ const TOURS = {
     { target: '[data-tour="accessibility"]', title: "Accessibility",
       text: "Larger text, high contrast, less motion, and colours for colour blindness." },
     { target: '[data-tour="help"]', title: "Help",
-      text: "Answers to common questions, and about the team who made StudySpace." },
+      text: "Answers to common questions, and a form to ask your own. Replies arrive in your Inbox." },
     { target: '[data-tour="about"]', title: "About",
-      text: "Read the terms and privacy policy, replay these tours, or reset the app to start again." },
+      text: "What StudySpace is for, the terms and privacy policy, replaying these tours, and resetting the app." },
   ],
 };
 
@@ -345,7 +345,7 @@ const TIPS = {
   report: { title: "Updating How Busy",
     text: "A moderator checks your update for a few seconds before everyone sees it. You can undo it or change your answer at any point." },
   directions: { title: "Getting There",
-    text: "The line on the map is the walking route. Press Start Walking to follow it. If the space fills up on the way, we'll suggest a quieter one." },
+    text: "The line on the map is the walking route. Press Start Walking to follow it. If the space fills up on the way, we'll suggest a less busy one nearby." },
 };
 
 // terms and privacy, made up for the prototype but true about what it does.

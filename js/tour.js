@@ -89,6 +89,7 @@ function placeTour() {
   const card = $("#tour-card");
   if (!hole || !card) return;
   const target = document.querySelector(ui.tour.steps[ui.tour.step].target);
+  if (!target) return; // the page changed under the tour
   const gap = 6;   // space between the target and the outline
   const edge = 16; // keep the card this far from the screen edge
 

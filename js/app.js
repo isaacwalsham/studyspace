@@ -7,8 +7,10 @@ const ui = {
   menu: null,            // open dropdown
   modal: null,           // draws the open modal
   modalAction: null,     // runs if a confirm is accepted
+  modalOpener: null,     // what had focus before the modal opened
   report: null,          // busyness report in progress
   walk: null,            // fake walk in progress
+  compare: [],           // ids of up to 3 spaces picked to compare side by side
   last: {},              // last screen and id drawn
   entering: false,       // just opened, so animate once
   tour: null,            // the page tour showing: { screen, steps, step }, or null
@@ -43,6 +45,7 @@ function currentRoute() {
 // reads the address and draws the right screen
 function render() {
   const { screen, id, mode } = currentRoute();
+  const focused = rememberFocus();
   applySettings();
 
   // leaving the directions stops the pretend walk
@@ -96,6 +99,13 @@ function render() {
   // keep an open modal up to date
   refreshModal();
 
+  // the redraw replaced the focused button, so put keyboard focus back on its new copy
+  restoreFocus(focused);
+
+  // leaving a page part way through its tour, e.g. with the back button, ends
+  // it. it isn't marked as seen, so it shows again next time
+  if (ui.tour && ui.tour.screen !== screen) ui.tour = null;
+
   // the first time a page is opened, show its tour
   const newTour = ready && !id && maybeStartTour(screen);
   drawTour();
@@ -113,6 +123,38 @@ function render() {
     }
     ui.shownSpace = showing;
   }
+}
+
+// keyboard focus
+
+// every redraw replaces the page's html, so the button that had focus is gone
+// and focus falls back to the top of the page. this remembers what it was, so
+// keyboard and screen reader users stay where they were.
+// buttons don't have ids, so they're matched on what they do (onclick or href)
+function rememberFocus() {
+  const element = document.activeElement;
+  if (!element || element === document.body) return null;
+  return {
+    id: element.id,
+    onclick: element.getAttribute("onclick"),
+    href: element.getAttribute("href"),
+    inModal: Boolean(element.closest("#modal")),
+  };
+}
+
+// force is used when a modal closes: focus is still on the hidden modal then
+function restoreFocus(saved, force = false) {
+  if (!saved) return;
+  const current = document.activeElement;
+  if (!force && current && current !== document.body && current.isConnected) return; // focus is still fine
+  let element = saved.id ? document.getElementById(saved.id) : null;
+  if (!element) {
+    const attribute = saved.onclick ? "onclick" : saved.href ? "href" : null;
+    if (!attribute) return;
+    element = [...document.querySelectorAll(`[${attribute}]`)].find(el =>
+      el.getAttribute(attribute) === saved[attribute] && Boolean(el.closest("#modal")) === saved.inModal);
+  }
+  if (element) element.focus({ preventScroll: true });
 }
 
 // sliding cards
@@ -298,7 +340,8 @@ function signIn(event) {
   if (!/[A-Z]/.test(password)) missing.push("at least one uppercase letter");
   if (!/[a-z]/.test(password)) missing.push("at least one lowercase letter");
   if (!/[0-9]/.test(password)) missing.push("at least one digit");
-  if (!/[!@#$%^&*(),.?":{}|<>_-]/.test(password)) missing.push("at least one symbol");
+  // anything that isn't a letter or number counts, e.g. ! + £ or a space
+  if (!/[^A-Za-z0-9]/.test(password)) missing.push("at least one symbol");
 
   if (missing.length > 0) {
     error.textContent = "Your password is still missing: " + missing.join(", ");
@@ -308,6 +351,7 @@ function signIn(event) {
 
   ui.pendingEmail = email;
   render();
+  $("#verification-code").focus(); // ready to type the code
 }
 
 function verify2FA(event) {
@@ -346,6 +390,7 @@ function askToSignOut() {
     onConfirm: () => {
       data.user = null;
       data.setupDone = false;
+      clearInbox(); // the next person to sign in shouldn't see this question
       hideToast();
       hideBanner();
       saveData();
@@ -353,6 +398,12 @@ function askToSignOut() {
       render();
     },
   });
+}
+
+// the support question and its reply are kept for this browser tab only
+function clearInbox() {
+  sessionStorage.removeItem("supportQuestion");
+  sessionStorage.removeItem("inboxUnread");
 }
 
 // clears everything and goes back to sign in
@@ -365,6 +416,7 @@ function askToReset() {
     danger: true,
     onConfirm: () => {
       data = freshData();
+      clearInbox();
       hideToast();
       hideBanner();
       saveData();
@@ -605,10 +657,12 @@ function askForUpdate(id) {
   }, 4000);
 }
 
-// nearest quiet open space, by walking distance from this one
+// nearest open space with plenty of seats, by walking distance from this one.
+// it must have everything the user asked for, e.g. no loud spaces if they want quiet
 function nearbyAlternative(space) {
   return SPACES
     .filter(other => other.id !== space.id && other.kind === "open" && busyLabel(other).colour === "green")
+    .filter(other => meetsFilters(other, data.find.filters) && !closedNow(other))
     .sort((a, b) => findRoute(space, a).metres - findRoute(space, b).metres)[0];
 }
 
@@ -626,11 +680,14 @@ function startWalk(id) {
     ui.walk.progress = Math.min(1, ui.walk.progress + 1 / (minutes * 5));
     moveWalker(space, minutes);
 
-    // halfway, warn if it's got busy
-    if (ui.walk.progress >= 0.5 && !ui.walk.alerted && data.settings.alerts && busyLabel(space).colour !== "green") {
+    // halfway, warn if it's got busy. only for open spaces, a booked room
+    // is yours however busy the building is. a 1 minute walk is over
+    // before a warning would help, so those don't get one
+    const canWarn = space.kind === "open" && minutes > 1 && data.settings.alerts;
+    if (canWarn && ui.walk.progress >= 0.5 && !ui.walk.alerted && busyLabel(space).colour !== "green") {
       ui.walk.alerted = true;
       const other = nearbyAlternative(space);
-      if (other) showBanner(`${space.name} is ${busyLabel(space).text === "Full" ? "full" : "filling up"}`, `${other.name} is quiet. Tap to see it.`, `#/find/${other.id}`);
+      if (other) showBanner(`${space.name} is ${busyLabel(space).text === "Full" ? "full" : "filling up"}`, `${other.name} has plenty of seats. Tap to see it.`, `#/find/${other.id}`);
     }
 
     // arrived
