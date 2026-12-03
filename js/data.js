@@ -370,7 +370,7 @@ const TERMS = [
     ] },
   { id: "eligibility", title: "Who Can Use It",
     text: ["The App is for UEA students and staff. You sign in with your UEA email, ending in @uea.ac.uk."],
-    points: ["In this prototype no account is made. Your password has to meet the rules shown on the sign in screen, but it isn't saved anywhere.", "Your name in the App is the part of your email before the @, and you can change it in Settings."] },
+    points: ["In this prototype no account is made. Your password has to meet the rules shown on the sign in screen, but it isn't saved anywhere.", "After your password, you enter a six-digit verification code. In this prototype no code is sent: the code is always 123456.", "Your name in the App is the part of your email before the @, and you can change it in Settings."] },
   { id: "finding", title: "Finding Spaces",
     points: [
       ["Busyness.", "Shown as a word and a colour, from people's Updates. In this prototype it's made up."],
@@ -424,6 +424,7 @@ const PRIVACY = [
   { id: "what-we-dont-keep", title: "What We Don't Keep",
     points: [
       ["Your password.", "It's only checked against the password rules on your device, then thrown away."],
+      ["Verification codes.", "No code is sent to your email in this prototype, and the code you type is only checked on your device."],
       ["Photos.", "A photo you add to an Update is only shown on your screen while you send it, then thrown away."],
       ["Your real location.", "The App never asks your device where you are."],
     ] },

@@ -7,8 +7,9 @@ A web app that helps UEA students find a free study space that suits how they wo
 
 ## How to run it
 Open the live link, or double-click `index.html`. There is nothing to install and no build step.
-Sign in with any email ending in `@uea.ac.uk` and a password with at least 8 characters, an upper case letter, a lower case letter, a number and a symbol (for example `Study47!`). **This is a prototype**, so:
+Sign in with any email ending in `@uea.ac.uk` and a password with at least 8 characters, an upper case letter, a lower case letter, a number and a symbol (for example `Study47!`), then enter the verification code `123456`. **This is a prototype**, so:
 - no real account is made, and the password is only checked against those rules, never saved
+- no verification code is really sent: the second step is simulated, and the code is always `123456`
 - everything is saved only in your own browser (localStorage)
 - busyness, rooms and taken slots are made-up data, and walking is simulated
 
@@ -22,7 +23,7 @@ Settings → About → **Reset all app data** starts again from the sign-in scre
 - **My Bookings:** upcoming bookings with directions and cancel (with undo), plus past bookings with "Book again"
 - **Live busyness:** report how busy a space is, with an optional photo. Every update is checked by a pretend moderator for a few seconds, and the busyness only changes once it's approved. Undo and change work at any point. The photo is only shown on your device and is never saved. You can also ask for an update (a simulated reply arrives)
 - **Settings:** profile picture (initials or an icon, in any colour), display name, accent colour, light/dark/auto theme (the accent colours are greyed out while Colour Blind Mode is on, since it picks its own), simulated location or a chosen starting point (walk times update), larger text, high contrast, reduce motion, filling-up alerts, about, and reset
-- **Sign in:** the password must meet the rules above, and the error lists every rule it still misses. Show/Hide reveals what you typed
+- **Sign in:** the password must meet the rules above, and the error lists every rule it still misses. Show/Hide reveals what you typed. A second step then asks for a six-digit verification code, as two-factor sign-in would. It's simulated, so the code is always 123456, and Back to Sign In returns to the first step
 - **Help:** the FAQ opens from a Help section in Settings, and About Us sits underneath it, so the tab bar keeps to the main tasks. Settings stays lit in the tabs while you're on the FAQ. At the bottom of the FAQ you can send a question
 - **Inbox:** the bell tab. After you send a question from the FAQ it shows a dot, and the Inbox shows your question with a reply from support (made up for the prototype)
 - **Page tours:** the first time you open Find, Book a Room, My Bookings or Settings, the screen dims and an outline is drawn around each part in turn, with a card (and a little arrow) saying what it does. Back, Next and Skip, arrow keys and Escape work. Long pages scroll to each part, and on phones Find switches between the list and the map. the Replay the Tours button in Settings → About shows them all again
