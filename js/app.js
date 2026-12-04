@@ -81,6 +81,10 @@ function render() {
   else html = notFound();
 
   $("#main").innerHTML = html;
+  // name the page in the browser tab. screen readers like narrator read the
+  // title out when the page changes, so users know where they've landed
+  const heading = $("#main h1")?.textContent.trim();
+  document.title = heading && heading !== "StudySpace" ? `${heading} – StudySpace` : "StudySpace";
   const verificationEmail = $("#verification-email");
   if (verificationEmail) verificationEmail.textContent = ui.pendingEmail;
   ui.last = { screen, id };
@@ -134,7 +138,7 @@ function render() {
 function rememberFocus() {
   const active = document.activeElement;
   if (!active || active === document.body) return null;
-  // Closing the sort menu removes its items. Restore focus to the button that opened it.
+  // closing the sort menu removes its items, so go back to the button that opened it
   const element = !ui.menu && active.matches("[role=menuitemradio]")
     ? active.closest(".menu-wrap").querySelector("[aria-haspopup]")
     : active;
@@ -742,25 +746,31 @@ function stopWalk() {
 
 // start
 
+// keyboard shortcuts: w and a go back a control, s and d go forward.
+// space presses a link, like it already does for a button
+const wasdSteps = new Map([["w", -1], ["a", -1], ["s", 1], ["d", 1]]);
 
-const wasdSteps = new Map([["w", -1], ["a", -1], ["s", 1], ["d", 1]]); // Back and forward keys
+// a control can be reached if it's on screen and not switched off. hidden ones,
+// like the list and map buttons on a laptop or a closed tour, are skipped,
+// otherwise focus gets stuck on the one before them
+function canReach(control) {
+  return control.getClientRects().length > 0 && !control.disabled && !control.closest("[hidden]");
+}
+
 document.addEventListener("keydown", event => {
-
-  
+  // when typing in a field the letters are for typing, not for moving
   const active = document.activeElement;
-  if (active.isContentEditable || active.matches("textarea, select, input:not([type=file])")) return; //when typing in a field dont use the keys for navigation
+  if (active.isContentEditable || active.matches("textarea, select, input:not([type=file])")) return;
 
   if (event.key === " ") {
-    const directions = '.sheet .actions a[href$="/go"]';                    //space bar used to enter
+    // space on a result that's already selected jumps to its directions button
+    const directions = '.sheet .actions a[href$="/go"]';
     const selectedResult = active.matches(".list-card.selected");
-  
-    const unfocusedMap = active === document.body && isNarrow() && ui.findView === "map";      
- 
-    if ((selectedResult || unfocusedMap) && !ui.modal && !ui.tour && !ui.menu && $(directions)) {    //double clicking spacebar on a studyspace goes to its card on the map
- 
+    const unfocusedMap = active === document.body && isNarrow() && ui.findView === "map";
+    if ((selectedResult || unfocusedMap) && !ui.modal && !ui.tour && !ui.menu && $(directions)) {
       event.preventDefault();
       if (event.repeat) return;
-      if (isNarrow() && ui.findView === "list") setFindView("map"); 
+      if (isNarrow() && ui.findView === "list") setFindView("map");
       $(directions).focus();
       return;
     }
@@ -774,7 +784,7 @@ document.addEventListener("keydown", event => {
   const step = wasdSteps.get(event.key.toLowerCase());
   if (!step) return;
 
-  // Keep navigation inside an open popup or a room panel covering the page.
+  // keep moving inside an open popup, or the room panel covering the page on a phone
   let scope = document;
   if (ui.modal) scope = $("#modal-box");
   else if (ui.tour) scope = $("#tour-card");
@@ -782,11 +792,12 @@ document.addEventListener("keydown", event => {
   else if (isNarrow()) scope = $(".detail-panel") || document;
 
   const controls = [...scope.querySelectorAll("a[href], button, input, select, textarea, summary, .pin")]
+    .filter(canReach);
   if (!controls.length) return;
 
   event.preventDefault();
+  // start at the first control, and wrap round at either end
   const index = controls.indexOf(active);
-  // Start at the first control or wrap around at either end.
   const next = index === -1 ? 0 : (index + step + controls.length) % controls.length;
   controls[next].focus();
 });

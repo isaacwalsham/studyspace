@@ -15,6 +15,7 @@ function findScreen(id, mode) {
 
   return `
   <div class="find show-${ui.findView}">
+    <h1 class="sr-only">Find a Study Space</h1>
     <div class="view-switch">
       ${segmented([{ value: "list", label: `${icon("list", 18)} List` }, { value: "map", label: `${icon("map", 18)} Map` }],
         ui.findView, v => `setFindView('${v}')`, "Show list or map")}
