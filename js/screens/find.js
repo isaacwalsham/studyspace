@@ -23,7 +23,6 @@ function findScreen(id, mode) {
 
     <aside class="find-panel" id="find-panel">
       <div class="panel-top">${toolbar("find")}</div>
-      ${compareTray()}
 
       <section aria-label="Results">
         <h2>Best Matches ${badge(best.length)}</h2>
@@ -129,7 +128,7 @@ function spaceCard(space) {
       ${isRoom ? btn("Book This Room", { kind: "primary", icon: "calendarPlus", onclick: `startBooking('${space.id}')` }) : ""}
       ${btn("Update How Busy", { icon: "people", onclick: `openReport('${space.id}')` })}
       ${btn("Ask for an Update", { icon: "refresh", onclick: `askForUpdate('${space.id}')` })}
-      ${isRoom ? "" : btn(ui.compare.includes(space.id) ? "Remove from Compare" : "Compare", { icon: "layers", onclick: `toggleCompare('${space.id}')` })}
+      ${isRoom ? "" : btn("Compare", { icon: "layers", onclick: `startCompare('${space.id}')` })}
     </div>
     ${["orange", "red"].includes(busyLabel(space).colour) ? alternativeBox(space) : ""}
     ${featureList(space)}
@@ -235,40 +234,51 @@ function photoPicker(space) {
 
 // compare spaces side by side
 
-// success criterion (i): attributes easy to compare at a glance. "Compare" on
-// a space's card adds it here, up to 3, then they open together in one table
+// success criterion (i): attributes easy to compare at a glance. one press on
+// a space's Compare opens the table straight away, with that space and the
+// next best matches, so there's nothing to collect first. spaces can be
+// removed or added inside the table
 const COMPARE_MAX = 3;
 
-function toggleCompare(id) {
-  const space = findSpace(id);
-  if (ui.compare.includes(id)) {
-    ui.compare = ui.compare.filter(other => other !== id);
-  } else if (ui.compare.length >= COMPARE_MAX) {
-    return showToast(`You can compare up to ${COMPARE_MAX} spaces. Remove one first.`);
-  } else {
-    ui.compare.push(id);
-    showToast(ui.compare.length === 1 ? `Added ${space.name}. Add another space to compare.` : `Added ${space.name} to compare`);
-  }
-  render();
+// open spaces in the order the results list shows them: best matches first
+function compareCandidates() {
+  const prefs = data.find;
+  const open = SPACES.filter(space => space.kind === "open");
+  const best = sortSpaces(open.filter(space => isBestMatch(space, prefs)), prefs);
+  const others = sortSpaces(open.filter(space => !isBestMatch(space, prefs)), prefs);
+  return [...best, ...others];
 }
 
-function clearCompare() {
-  ui.compare = [];
-  render();
+function startCompare(id) {
+  const next = compareCandidates().filter(space => space.id !== id).map(space => space.id);
+  ui.compare = [id, ...next].slice(0, COMPARE_MAX);
+  openModal(compareModal);
 }
 
-// the picked spaces, shown above the results with a compare button
-function compareTray() {
-  if (!ui.compare.length) return "";
-  const chips = ui.compare.map(id => chip(findSpace(id).name, { on: true, removable: true, onclick: `toggleCompare('${id}')` })).join("");
-  return `<div class="compare-tray" role="region" aria-label="Spaces to compare">
-    <p class="small"><strong>Compare</strong> <span class="muted">${ui.compare.length} of ${COMPARE_MAX} picked</span></p>
-    <div class="active-filters">${chips}</div>
-    <div class="compare-buttons">
-      ${btn(ui.compare.length < 2 ? "Pick Another to Compare" : `Compare ${ui.compare.length} Spaces`,
-        { kind: "primary", size: "small", icon: "layers", onclick: "openModal(compareModal)", disabled: ui.compare.length < 2 })}
-      <button class="link-btn" onclick="clearCompare()">Clear</button>
-    </div>
+// the table is redrawn, so put focus somewhere sensible for keyboard users
+function removeFromCompare(id) {
+  ui.compare = ui.compare.filter(other => other !== id);
+  refreshModal();
+  $("#compare-add")?.focus();
+}
+
+function addToCompare(id) {
+  if (!id || ui.compare.includes(id) || ui.compare.length >= COMPARE_MAX) return;
+  ui.compare.push(id);
+  refreshModal();
+  ($("#compare-add") || $("#modal-box .compare-done"))?.focus();
+}
+
+// a dropdown of the spaces not in the table yet, while there's room for one
+function compareAdd() {
+  if (ui.compare.length >= COMPARE_MAX) return "";
+  const options = compareCandidates().filter(space => !ui.compare.includes(space.id))
+    .map(space => `<option value="${space.id}">${space.name}</option>`).join("");
+  return `<div class="compare-add">
+    <label for="compare-add" class="small"><strong>Add a space</strong></label>
+    <select id="compare-add" class="input" onchange="addToCompare(this.value)">
+      <option value="">Choose a space</option>${options}
+    </select>
   </div>`;
 }
 
@@ -299,7 +309,11 @@ function compareModal() {
   const missing = spaces.map(space => reasonsNotMatched(space, data.find));
   const table = `<div class="compare-scroll"><table class="compare-table">
     <thead><tr><td></td>${spaces.map(space => `<th scope="col">
-      <a class="text-link" href="#/find/${space.id}" onclick="closeModal()">${space.name}</a>
+      <div class="compare-name">
+        <a class="text-link" href="#/find/${space.id}" onclick="closeModal()">${space.name}</a>
+        ${spaces.length > 1 ? `<button class="btn btn-ghost btn-small btn-icon" aria-label="Remove ${space.name} from the comparison"
+          onclick="removeFromCompare('${space.id}')">${icon("close", 14)}</button>` : ""}
+      </div>
       <span class="small muted">${space.building}</span></th>`).join("")}</tr></thead>
     <tbody>
       ${row("How Busy", spaces.map((space, i) => cell(busyTag(space), busyBest[i])))}
@@ -321,8 +335,7 @@ function compareModal() {
   return modalFrame({
     title: "Compare Spaces",
     iconName: "layers",
-    body: `<p class="small muted">The best in each row is marked. Tap a name to see it on the map.</p>${table}`,
-    footer: `${btn("Clear Compare", { kind: "ghost", onclick: "closeModal(); clearCompare()" })}
-      ${btn("Done", { kind: "primary", onclick: "closeModal()" })}`,
+    body: `<p class="small muted">Your best matches, side by side. The best in each row is marked. Tap a name to see it on the map.</p>${table}${compareAdd()}`,
+    footer: `<button class="btn btn-primary compare-done" onclick="closeModal()"><span>Done</span></button>`,
   });
 }

@@ -819,11 +819,10 @@ button.link-row { width: 100%; background: none; border: 0; border-bottom: 1px s
 .tour-buttons { display: flex; gap: 8px; }
 
 /* compare spaces */
-.compare-tray { margin: 12px 0 4px; padding: 12px 14px; border: 1px solid var(--accent); border-radius: var(--radius-small);
-  background: var(--accent-soft); }
-.compare-tray p { margin: 0; }
-.compare-tray .active-filters { margin-top: 8px; }
-.compare-buttons { display: flex; align-items: center; gap: 12px; margin-top: 10px; }
+.compare-name { display: flex; align-items: flex-start; justify-content: space-between; gap: 4px; }
+.compare-name .btn-icon { margin: -6px -8px 0 0; flex: none; }
+.compare-add { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 14px; }
+.compare-add select { flex: 1; min-width: 180px; max-width: 320px; }
 .modal-box:has(.compare-table) { max-width: 780px; }
 .compare-scroll { overflow-x: auto; margin: 0 -20px; padding: 0 20px; max-width: calc(100% + 40px); }
 .compare-table { width: 100%; border-collapse: collapse; font-size: .88rem; }
@@ -838,3 +837,9 @@ button.link-row { width: 100%; background: none; border: 0; border-bottom: 1px s
 
 /* text only screen readers hear, e.g. the find page's heading */
 .sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+
+/* on a laptop a space's four buttons fit on one line. a room's wrap, as its buttons are longer */
+@media (min-width: 900px) {
+  .sheet .actions { gap: 6px; }
+  .sheet .actions .btn { flex: 1 1 auto; padding: 0 10px; font-size: .88rem; gap: 6px; white-space: nowrap; }
+}
