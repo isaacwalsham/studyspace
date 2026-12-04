@@ -132,8 +132,12 @@ function render() {
 // keyboard and screen reader users stay where they were.
 // buttons don't have ids, so they're matched on what they do (onclick or href)
 function rememberFocus() {
-  const element = document.activeElement;
-  if (!element || element === document.body) return null;
+  const active = document.activeElement;
+  if (!active || active === document.body) return null;
+  // Closing the sort menu removes its items. Restore focus to the button that opened it.
+  const element = !ui.menu && active.matches("[role=menuitemradio]")
+    ? active.closest(".menu-wrap").querySelector("[aria-haspopup]")
+    : active;
   return {
     id: element.id,
     onclick: element.getAttribute("onclick"),
@@ -737,6 +741,55 @@ function stopWalk() {
 }
 
 // start
+
+
+const wasdSteps = new Map([["w", -1], ["a", -1], ["s", 1], ["d", 1]]); // Back and forward keys
+document.addEventListener("keydown", event => {
+
+  
+  const active = document.activeElement;
+  if (active.isContentEditable || active.matches("textarea, select, input:not([type=file])")) return; //when typing in a field dont use the keys for navigation
+
+  if (event.key === " ") {
+    const directions = '.sheet .actions a[href$="/go"]';                    //space bar used to enter
+    const selectedResult = active.matches(".list-card.selected");
+  
+    const unfocusedMap = active === document.body && isNarrow() && ui.findView === "map";      
+ 
+    if ((selectedResult || unfocusedMap) && !ui.modal && !ui.tour && !ui.menu && $(directions)) {    //double clicking spacebar on a studyspace goes to its card on the map
+ 
+      event.preventDefault();
+      if (event.repeat) return;
+      if (isNarrow() && ui.findView === "list") setFindView("map"); 
+      $(directions).focus();
+      return;
+    }
+    if (active.matches("a[href]")) {
+      event.preventDefault();
+      if (!event.repeat) active.click();
+      return;
+    }
+  }
+
+  const step = wasdSteps.get(event.key.toLowerCase());
+  if (!step) return;
+
+  // Keep navigation inside an open popup or a room panel covering the page.
+  let scope = document;
+  if (ui.modal) scope = $("#modal-box");
+  else if (ui.tour) scope = $("#tour-card");
+  else if (ui.menu) scope = $(".menu").parentElement;
+  else if (isNarrow()) scope = $(".detail-panel") || document;
+
+  const controls = [...scope.querySelectorAll("a[href], button, input, select, textarea, summary, .pin")]
+  if (!controls.length) return;
+
+  event.preventDefault();
+  const index = controls.indexOf(active);
+  // Start at the first control or wrap around at either end.
+  const next = index === -1 ? 0 : (index + step + controls.length) % controls.length;
+  controls[next].focus();
+});
 
 // click outside a modal to close it
 $("#modal").addEventListener("click", event => {

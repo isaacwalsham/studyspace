@@ -663,6 +663,7 @@ button.link-row { width: 100%; background: none; border: 0; border-bottom: 1px s
   .tabs a { flex-direction: row; gap: 7px; height: 40px; padding: 0 16px; border-radius: 99px; white-space: nowrap;
     font-size: .9rem; color: #fff; background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.35); }
   .tabs a:hover { background: rgba(255,255,255,.24); }
+  .tabs a:not([href="#/inbox"]):is(:hover, :focus-visible) { outline: 2px solid #fff; outline-offset: 2px; }
   .tabs a .icon { padding: 0; width: 18px; height: 18px; }
   .tabs a.on { background: #fff; color: var(--accent-strong); border-color: #fff; }
   .tabs a.on .icon { background: none; }
